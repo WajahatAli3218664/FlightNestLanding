@@ -4,14 +4,17 @@ import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { insertVisaApplicationSchema, type InsertVisaApplication } from "@shared/schema";
 
 const countries = {
   asia: [
@@ -43,18 +46,23 @@ const countries = {
 
 export default function OtherCountries() {
   const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    country: "",
-    travelDate: "",
-    visaType: "",
-    message: "",
+  
+  const form = useForm<InsertVisaApplication>({
+    resolver: zodResolver(insertVisaApplicationSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+      country: "",
+      travelDate: "",
+      purpose: "",
+      visaType: "",
+      message: "",
+    },
   });
 
   const visaMutation = useMutation({
-    mutationFn: async (data: typeof formData) => {
+    mutationFn: async (data: InsertVisaApplication) => {
       return await apiRequest("/api/visa-application", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -66,15 +74,7 @@ export default function OtherCountries() {
         title: "Application Submitted!",
         description: "Our team will review your application and contact you within 24 hours.",
       });
-      setFormData({
-        fullName: "",
-        email: "",
-        phone: "",
-        country: "",
-        travelDate: "",
-        visaType: "",
-        message: "",
-      });
+      form.reset();
     },
     onError: () => {
       toast({
@@ -85,9 +85,8 @@ export default function OtherCountries() {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    visaMutation.mutate(formData);
+  const onSubmit = (data: InsertVisaApplication) => {
+    visaMutation.mutate(data);
   };
 
   return (
@@ -142,7 +141,7 @@ export default function OtherCountries() {
                             className="w-full mt-4" 
                             variant="outline"
                             onClick={() => {
-                              setFormData({ ...formData, country: country.name });
+                              form.setValue('country', country.name);
                               document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth' });
                             }}
                             data-testid={`button-apply-${index}`}
@@ -168,94 +167,129 @@ export default function OtherCountries() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="fullName">Full Name *</Label>
-                      <Input
-                        id="fullName"
-                        value={formData.fullName}
-                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                        required
-                        data-testid="input-full-name"
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <FormField
+                        control={form.control}
+                        name="fullName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Full Name *</FormLabel>
+                            <FormControl>
+                              <Input {...field} data-testid="input-full-name" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email Address *</FormLabel>
+                            <FormControl>
+                              <Input {...field} type="email" data-testid="input-email" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Phone Number *</FormLabel>
+                            <FormControl>
+                              <Input {...field} type="tel" data-testid="input-phone" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="country"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Destination Country *</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder="Enter country name" data-testid="input-country" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="travelDate"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Intended Travel Date *</FormLabel>
+                            <FormControl>
+                              <Input {...field} type="date" data-testid="input-travel-date" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="visaType"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Visa Type</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-visa-type">
+                                  <SelectValue placeholder="Select visa type" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="tourist">Tourist</SelectItem>
+                                <SelectItem value="business">Business</SelectItem>
+                                <SelectItem value="work">Work</SelectItem>
+                                <SelectItem value="student">Student</SelectItem>
+                                <SelectItem value="family">Family Visit</SelectItem>
+                                <SelectItem value="transit">Transit</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email Address *</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        required
-                        data-testid="input-email"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number *</Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        required
-                        data-testid="input-phone"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="country">Destination Country *</Label>
-                      <Input
-                        id="country"
-                        value={formData.country}
-                        onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                        required
-                        placeholder="Enter country name"
-                        data-testid="input-country"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="travelDate">Intended Travel Date *</Label>
-                      <Input
-                        id="travelDate"
-                        type="date"
-                        value={formData.travelDate}
-                        onChange={(e) => setFormData({ ...formData, travelDate: e.target.value })}
-                        required
-                        data-testid="input-travel-date"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="visaType">Visa Type *</Label>
-                      <Select value={formData.visaType} onValueChange={(value) => setFormData({ ...formData, visaType: value })}>
-                        <SelectTrigger id="visaType" data-testid="select-visa-type">
-                          <SelectValue placeholder="Select visa type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="tourist">Tourist</SelectItem>
-                          <SelectItem value="business">Business</SelectItem>
-                          <SelectItem value="work">Work</SelectItem>
-                          <SelectItem value="student">Student</SelectItem>
-                          <SelectItem value="family">Family Visit</SelectItem>
-                          <SelectItem value="transit">Transit</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="message">Additional Information</Label>
-                    <Textarea
-                      id="message"
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      rows={4}
-                      placeholder="Tell us about your travel plans and any special requirements..."
-                      data-testid="textarea-message"
+                    <FormField
+                      control={form.control}
+                      name="message"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Additional Information</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              {...field} 
+                              rows={4}
+                              placeholder="Tell us about your travel plans and any special requirements..."
+                              data-testid="textarea-message"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                  </div>
-                  <Button type="submit" size="lg" className="w-full md:w-auto" data-testid="button-submit-application">
-                    Submit Application
-                  </Button>
-                </form>
+                    <Button 
+                      type="submit" 
+                      size="lg" 
+                      className="w-full md:w-auto" 
+                      data-testid="button-submit-application"
+                      disabled={visaMutation.isPending}
+                    >
+                      {visaMutation.isPending ? "Submitting..." : "Submit Application"}
+                    </Button>
+                  </form>
+                </Form>
               </CardContent>
             </Card>
           </div>
