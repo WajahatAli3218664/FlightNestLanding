@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,11 @@ export default function Trips() {
 
   return (
     <div className="min-h-screen">
+      <SEO 
+        title="Travel Packages"
+        description="Discover amazing travel packages to Maldives, Dubai, Thailand, Singapore, and Europe. All-inclusive trips with flights, hotels, tours, and visa assistance. Book your dream vacation today."
+        keywords="travel packages, holiday packages, maldives vacation, dubai tours, thailand packages, europe tours, all-inclusive trips"
+      />
       <Navigation />
       
       <div className="pt-20 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-16">

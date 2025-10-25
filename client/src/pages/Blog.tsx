@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,11 @@ export default function Blog() {
 
   return (
     <div className="min-h-screen">
+      <SEO 
+        title="Travel Blog"
+        description="Get travel inspiration, visa guides, and expert tips for your next adventure. Read about top destinations, budget travel, visa application guides, and travel planning advice."
+        keywords="travel blog, travel tips, visa guides, destination guides, travel inspiration, travel advice"
+      />
       <Navigation />
       
       <div className="pt-20 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-16">

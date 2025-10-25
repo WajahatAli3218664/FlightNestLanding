@@ -1,4 +1,5 @@
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
@@ -6,6 +7,11 @@ import { AlertCircle } from "lucide-react";
 export default function RefundPolicy() {
   return (
     <div className="min-h-screen">
+      <SEO 
+        title="Refund Policy"
+        description="Read our comprehensive refund policy for visa applications, flight bookings, and travel packages. Understand your rights and our obligations regarding cancellations and refunds."
+        keywords="refund policy, cancellation policy, visa refund, flight cancellation, travel insurance"
+      />
       <Navigation />
       
       <div className="pt-20 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-16">

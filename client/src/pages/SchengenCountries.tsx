@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, Clock, FileText } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 const schengenCountries = [
   { name: "Austria", processingTime: "10-15 days", fee: "$80" },
@@ -62,26 +65,50 @@ export default function SchengenCountries() {
     message: "",
   });
 
+  const visaMutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      return await apiRequest("/api/visa-application", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Application Submitted!",
+        description: "We'll contact you within 24 hours to discuss your visa application.",
+      });
+      setFormData({
+        fullName: "",
+        email: "",
+        phone: "",
+        country: "",
+        travelDate: "",
+        purpose: "",
+        message: "",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to submit application. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Schengen visa application:", formData);
-    toast({
-      title: "Application Submitted!",
-      description: "We'll contact you within 24 hours to discuss your visa application.",
-    });
-    setFormData({
-      fullName: "",
-      email: "",
-      phone: "",
-      country: "",
-      travelDate: "",
-      purpose: "",
-      message: "",
-    });
+    visaMutation.mutate(formData);
   };
 
   return (
     <div className="min-h-screen">
+      <SEO 
+        title="Schengen Visa Services"
+        description="Apply for Schengen visas to travel across 26 European countries. Expert visa assistance with 98% approval rate. Fast processing in 10-15 business days. Get your Europe visa today."
+        keywords="schengen visa, europe visa, france visa, germany visa, spain visa, italy visa, schengen countries, visa application"
+      />
       <Navigation />
       
       <div className="pt-20 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-16">

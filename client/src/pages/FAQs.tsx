@@ -1,4 +1,5 @@
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import {
   Accordion,
@@ -90,6 +91,11 @@ const faqCategories = {
 export default function FAQs() {
   return (
     <div className="min-h-screen">
+      <SEO 
+        title="FAQs"
+        description="Find answers to frequently asked questions about visa applications, flight bookings, travel packages, and payments. Get help with your travel planning questions 24/7."
+        keywords="visa faq, travel questions, flight booking help, visa application questions, travel support"
+      />
       <Navigation />
       
       <div className="pt-20 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-16">

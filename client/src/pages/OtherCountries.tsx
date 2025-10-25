@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 const countries = {
   asia: [
@@ -50,26 +53,50 @@ export default function OtherCountries() {
     message: "",
   });
 
+  const visaMutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      return await apiRequest("/api/visa-application", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Application Submitted!",
+        description: "Our team will review your application and contact you within 24 hours.",
+      });
+      setFormData({
+        fullName: "",
+        email: "",
+        phone: "",
+        country: "",
+        travelDate: "",
+        visaType: "",
+        message: "",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to submit application. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Visa application:", formData);
-    toast({
-      title: "Application Submitted!",
-      description: "Our team will review your application and contact you within 24 hours.",
-    });
-    setFormData({
-      fullName: "",
-      email: "",
-      phone: "",
-      country: "",
-      travelDate: "",
-      visaType: "",
-      message: "",
-    });
+    visaMutation.mutate(formData);
   };
 
   return (
     <div className="min-h-screen">
+      <SEO 
+        title="Worldwide Visa Services"
+        description="Visa services for destinations worldwide including USA, Canada, Dubai, Turkey, China, India, and more. Fast processing with expert guidance. Apply for your international visa today."
+        keywords="visa services, usa visa, dubai visa, canada visa, turkey visa, china visa, india visa, tourist visa, business visa"
+      />
       <Navigation />
       
       <div className="pt-20 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-16">
