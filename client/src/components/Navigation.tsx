@@ -1,10 +1,18 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Plane } from "lucide-react";
+import { Menu, X, Plane, ChevronDown } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [location] = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -14,78 +22,127 @@ export default function Navigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      setIsMobileMenuOpen(false);
-    }
-  };
+  const isHomePage = location === "/";
+  const isActiveLink = (path: string) => location === path;
 
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-background shadow-md" : "bg-transparent"
+        isScrolled || !isHomePage ? "bg-background shadow-md" : "bg-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         <div className="flex items-center justify-between h-20">
-          <div className="flex items-center gap-2">
-            <Plane className={`w-8 h-8 ${isScrolled ? "text-primary" : "text-primary-foreground"}`} />
-            <span className={`text-2xl font-bold ${isScrolled ? "text-foreground" : "text-primary-foreground"}`}>
+          <Link href="/" className="flex items-center gap-2 cursor-pointer">
+            <Plane className={`w-8 h-8 ${isScrolled || !isHomePage ? "text-primary" : "text-primary-foreground"}`} />
+            <span className={`text-2xl font-bold ${isScrolled || !isHomePage ? "text-foreground" : "text-primary-foreground"}`}>
               Flight Nest
             </span>
-          </div>
+          </Link>
 
-          <div className="hidden md:flex items-center gap-8">
-            <button
-              onClick={() => scrollToSection("services")}
-              className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
-                isScrolled ? "text-foreground" : "text-primary-foreground"
-              }`}
-              data-testid="link-services"
-            >
-              Services
-            </button>
-            <button
-              onClick={() => scrollToSection("destinations")}
-              className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
-                isScrolled ? "text-foreground" : "text-primary-foreground"
-              }`}
-              data-testid="link-destinations"
-            >
-              Destinations
-            </button>
-            <button
-              onClick={() => scrollToSection("about")}
-              className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
-                isScrolled ? "text-foreground" : "text-primary-foreground"
-              }`}
-              data-testid="link-about"
-            >
-              About
-            </button>
-            <button
-              onClick={() => scrollToSection("contact")}
-              className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
-                isScrolled ? "text-foreground" : "text-primary-foreground"
-              }`}
-              data-testid="link-contact"
-            >
-              Contact
-            </button>
-            <Button
-              variant="default"
-              className="rounded-full"
-              data-testid="button-get-started"
-              onClick={() => scrollToSection("cta")}
-            >
-              Get Started
-            </Button>
+          <div className="hidden lg:flex items-center gap-6">
+            <Link href="/">
+              <a
+                className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
+                  isActiveLink("/") ? "text-primary" : isScrolled || !isHomePage ? "text-foreground" : "text-primary-foreground"
+                }`}
+                data-testid="link-home"
+              >
+                Home
+              </a>
+            </Link>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md flex items-center gap-1 ${
+                    isActiveLink("/schengen") || isActiveLink("/other-countries")
+                      ? "text-primary"
+                      : isScrolled || !isHomePage
+                      ? "text-foreground"
+                      : "text-primary-foreground"
+                  }`}
+                  data-testid="dropdown-visa"
+                >
+                  Visa Services
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem asChild>
+                  <Link href="/schengen">
+                    <a className="cursor-pointer" data-testid="link-schengen">
+                      Schengen Countries
+                    </a>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/other-countries">
+                    <a className="cursor-pointer" data-testid="link-other-countries">
+                      Other Countries
+                    </a>
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Link href="/trips">
+              <a
+                className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
+                  isActiveLink("/trips") ? "text-primary" : isScrolled || !isHomePage ? "text-foreground" : "text-primary-foreground"
+                }`}
+                data-testid="link-trips"
+              >
+                Trips
+              </a>
+            </Link>
+
+            <Link href="/blog">
+              <a
+                className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
+                  isActiveLink("/blog") ? "text-primary" : isScrolled || !isHomePage ? "text-foreground" : "text-primary-foreground"
+                }`}
+                data-testid="link-blog"
+              >
+                Blog
+              </a>
+            </Link>
+
+            <Link href="/faqs">
+              <a
+                className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
+                  isActiveLink("/faqs") ? "text-primary" : isScrolled || !isHomePage ? "text-foreground" : "text-primary-foreground"
+                }`}
+                data-testid="link-faqs"
+              >
+                FAQs
+              </a>
+            </Link>
+
+            <Link href="/contact">
+              <a
+                className={`font-medium transition-colors hover-elevate px-3 py-2 rounded-md ${
+                  isActiveLink("/contact") ? "text-primary" : isScrolled || !isHomePage ? "text-foreground" : "text-primary-foreground"
+                }`}
+                data-testid="link-contact"
+              >
+                Contact
+              </a>
+            </Link>
+
+            <Link href="/contact">
+              <Button
+                variant="default"
+                className="rounded-full"
+                data-testid="button-get-started"
+              >
+                Get Started
+              </Button>
+            </Link>
           </div>
 
           <button
-            className={`md:hidden ${isScrolled ? "text-foreground" : "text-primary-foreground"}`}
+            className={`lg:hidden ${isScrolled || !isHomePage ? "text-foreground" : "text-primary-foreground"}`}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             data-testid="button-mobile-menu"
           >
@@ -94,44 +151,95 @@ export default function Navigation() {
         </div>
 
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-background border-t border-border py-4">
-            <div className="flex flex-col gap-4">
-              <button
-                onClick={() => scrollToSection("services")}
-                className="text-foreground font-medium text-left px-4 py-2 hover-elevate rounded-md"
-                data-testid="mobile-link-services"
-              >
-                Services
-              </button>
-              <button
-                onClick={() => scrollToSection("destinations")}
-                className="text-foreground font-medium text-left px-4 py-2 hover-elevate rounded-md"
-                data-testid="mobile-link-destinations"
-              >
-                Destinations
-              </button>
-              <button
-                onClick={() => scrollToSection("about")}
-                className="text-foreground font-medium text-left px-4 py-2 hover-elevate rounded-md"
-                data-testid="mobile-link-about"
-              >
-                About
-              </button>
-              <button
-                onClick={() => scrollToSection("contact")}
-                className="text-foreground font-medium text-left px-4 py-2 hover-elevate rounded-md"
-                data-testid="mobile-link-contact"
-              >
-                Contact
-              </button>
-              <Button
-                variant="default"
-                className="rounded-full mx-4"
-                data-testid="mobile-button-get-started"
-                onClick={() => scrollToSection("cta")}
-              >
-                Get Started
-              </Button>
+          <div className="lg:hidden bg-background border-t border-border py-4">
+            <div className="flex flex-col gap-2">
+              <Link href="/">
+                <a
+                  className={`font-medium text-left px-4 py-2 hover-elevate rounded-md ${
+                    isActiveLink("/") ? "text-primary" : "text-foreground"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  data-testid="mobile-link-home"
+                >
+                  Home
+                </a>
+              </Link>
+              <Link href="/schengen">
+                <a
+                  className={`font-medium text-left px-4 py-2 hover-elevate rounded-md ${
+                    isActiveLink("/schengen") ? "text-primary" : "text-foreground"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  data-testid="mobile-link-schengen"
+                >
+                  Schengen Countries
+                </a>
+              </Link>
+              <Link href="/other-countries">
+                <a
+                  className={`font-medium text-left px-4 py-2 hover-elevate rounded-md ${
+                    isActiveLink("/other-countries") ? "text-primary" : "text-foreground"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  data-testid="mobile-link-other-countries"
+                >
+                  Other Countries
+                </a>
+              </Link>
+              <Link href="/trips">
+                <a
+                  className={`font-medium text-left px-4 py-2 hover-elevate rounded-md ${
+                    isActiveLink("/trips") ? "text-primary" : "text-foreground"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  data-testid="mobile-link-trips"
+                >
+                  Trips
+                </a>
+              </Link>
+              <Link href="/blog">
+                <a
+                  className={`font-medium text-left px-4 py-2 hover-elevate rounded-md ${
+                    isActiveLink("/blog") ? "text-primary" : "text-foreground"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  data-testid="mobile-link-blog"
+                >
+                  Blog
+                </a>
+              </Link>
+              <Link href="/faqs">
+                <a
+                  className={`font-medium text-left px-4 py-2 hover-elevate rounded-md ${
+                    isActiveLink("/faqs") ? "text-primary" : "text-foreground"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  data-testid="mobile-link-faqs"
+                >
+                  FAQs
+                </a>
+              </Link>
+              <Link href="/contact">
+                <a
+                  className={`font-medium text-left px-4 py-2 hover-elevate rounded-md ${
+                    isActiveLink("/contact") ? "text-primary" : "text-foreground"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  data-testid="mobile-link-contact"
+                >
+                  Contact
+                </a>
+              </Link>
+              <Link href="/contact">
+                <Button
+                  variant="default"
+                  className="rounded-full mx-4 mt-2"
+                  data-testid="mobile-button-get-started"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Get Started
+                </Button>
+              </Link>
             </div>
           </div>
         )}
